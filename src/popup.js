@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Load and display arguments
   function loadArguments() {
-    browser.storage.local.get('arguments').then((result) => {
+    chrome.storage.local.get('arguments').then((result) => {
       const args = result.arguments || [];
       displayArguments(args);
     });
@@ -14,14 +14,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Load UDM toggle state
   function loadUdmState() {
-    browser.storage.local.get('udmEnabled').then((result) => {
+    chrome.storage.local.get('udmEnabled').then((result) => {
       udmToggle.checked = result.udmEnabled || false;
     });
   }
 
   // Toggle UDM parameter
   function toggleUdm(enabled) {
-    browser.storage.local.set({ udmEnabled: enabled });
+    chrome.storage.local.set({ udmEnabled: enabled });
   }
 
   // Display arguments in the list
@@ -79,21 +79,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Toggle an argument's enabled state
   function toggleArgument(index, enabled) {
-    browser.storage.local.get('arguments').then((result) => {
+    chrome.storage.local.get('arguments').then((result) => {
       const args = result.arguments || [];
       if (args[index]) {
         args[index].enabled = enabled;
-        browser.storage.local.set({ arguments: args });
+        chrome.storage.local.set({ arguments: args });
       }
     });
   }
 
   // Delete an argument
   function deleteArgument(index) {
-    browser.storage.local.get('arguments').then((result) => {
+    chrome.storage.local.get('arguments').then((result) => {
       const args = result.arguments || [];
       args.splice(index, 1);
-      browser.storage.local.set({ arguments: args }, () => {
+      chrome.storage.local.set({ arguments: args }, () => {
         displayArguments(args);
       });
     });
@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const text = newArgumentInput.value.trim();
     if (!text) return;
 
-    browser.storage.local.get('arguments').then((result) => {
+    chrome.storage.local.get('arguments').then((result) => {
       const args = result.arguments || [];
       // Check if argument already exists
       if (args.some(arg => arg.text === text)) {
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
       
       args.push({ text, enabled: true });
-      browser.storage.local.set({ arguments: args }, () => {
+      chrome.storage.local.set({ arguments: args }, () => {
         newArgumentInput.value = '';
         displayArguments(args);
       });

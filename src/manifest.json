@@ -1,18 +1,20 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "name": "Add Arguments to Google Searches",
-  "version": "1.2",
+  "version": "1.3",
   "description": "Append custom arguments to your Google searches",
   "permissions": [
     "webRequest",
-    "webRequestBlocking",
-    "*://*.google.com/search*",
-    "storage"
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://*.google.com/search*"
   ],
   "background": {
-    "scripts": ["background.js"]
+    "service_worker": "background.js"
   },
-  "browser_action": {
+  "action": {
     "default_icon": {
       "48": "icon-48.png",
       "96": "icon-96.png"
