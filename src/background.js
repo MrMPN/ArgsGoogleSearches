@@ -49,17 +49,47 @@ chrome.webRequest.onBeforeRequest.addListener(
 
       // Handle search arguments
       if (enabledArgs.length > 0) {
-        // Get all enabled arguments that aren't already in the query
-        const newArgs = enabledArgs
-          .map(arg => arg.text)
-          .filter(arg => !query.includes(arg));
+        // Split args into query additions and URL parameters
+        const queryArgs = [];
+        const urlArgs = [];
 
-        if (newArgs.length > 0) {
-          // Append all new arguments to the query
-          const newQuery = query + ' ' + newArgs.join(' ');
+        enabledArgs.forEach(arg => {
+          if (arg.text.startsWith('&')) {
+            urlArgs.push(arg.text);
+          } else {
+            queryArgs.push(arg.text);
+          }
+        });
+
+        // 1. Handle Query Arguments (append to 'q')
+        const newQueryArgs = queryArgs.filter(argText => !query.includes(argText));
+        if (newQueryArgs.length > 0) {
+          const newQuery = query + ' ' + newQueryArgs.join(' ');
           searchParams.set('q', newQuery);
           hasChanges = true;
         }
+
+        // 2. Handle URL Parameters (e.g. &lr=lang_ca)
+        urlArgs.forEach(urlArg => {
+          // Remove leading & if present (it should be, based on check)
+          const paramString = urlArg.startsWith('&') ? urlArg.substring(1) : urlArg;
+
+          // Split by first = to get key and value
+          const splitIndex = paramString.indexOf('=');
+          if (splitIndex !== -1) {
+            const key = paramString.substring(0, splitIndex);
+            const value = paramString.substring(splitIndex + 1);
+
+            // Set if not already present or force overwrite? 
+            // Let's check if it exists to avoid overwriting user manual params unless strictly desired.
+            // But usually extension args should take precedence or at least be ensured.
+            // For now, let's set it.
+            if (searchParams.get(key) !== value) {
+              searchParams.set(key, value);
+              hasChanges = true;
+            }
+          }
+        });
       }
 
       // Handle udm parameter
@@ -87,7 +117,9 @@ chrome.webRequest.onBeforeRequest.addListener(
       }, 5000);
 
       // Update the tab to the modified URL (non-blocking redirect)
-      chrome.tabs.update(details.tabId, { url: url.toString() });
+      if (details.tabId !== -1) {
+        chrome.tabs.update(details.tabId, { url: url.toString() });
+      }
     });
   },
   {
